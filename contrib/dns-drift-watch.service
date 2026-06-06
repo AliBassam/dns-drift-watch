@@ -1,0 +1,26 @@
+[Unit]
+Description=dns-drift-watch — authoritative DNS snapshot & drift alerting
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dnsdrift
+Group=dnsdrift
+WorkingDirectory=/opt/dns-drift-watch
+ExecStart=/opt/dns-drift-watch/.venv/bin/python -m dns_drift_watch \
+    -c /etc/dns-drift-watch/config.yml \
+    -d /var/lib/dns-drift-watch/dns-drift.db \
+    run
+Restart=on-failure
+RestartSec=10s
+EnvironmentFile=-/etc/dns-drift-watch/env
+# tighten the sandbox
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/dns-drift-watch
+
+[Install]
+WantedBy=multi-user.target
