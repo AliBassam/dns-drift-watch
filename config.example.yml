@@ -1,0 +1,30 @@
+# dns-drift-watch — config
+# Domains to monitor. For each domain, list the record types to snapshot.
+# If `authoritative: true` (default), queries the domain's authoritative
+# nameservers directly (bypasses caching resolvers and detects drift faster).
+
+interval_seconds: 900   # poll every 15 min
+
+domains:
+  - name: example.com
+    types: [A, AAAA, MX, TXT, NS, CAA]
+    authoritative: true
+
+  - name: alibassam.com
+    types: [A, AAAA, MX, NS]
+    authoritative: true
+
+# Optional alert channels. All are off unless configured.
+alerts:
+  telegram:
+    enabled: false
+    bot_token: ""        # or env: TELEGRAM_BOT_TOKEN
+    chat_id: ""          # or env: TELEGRAM_CHAT_ID
+  webhook:
+    enabled: false
+    url: ""              # POSTs JSON {domain, type, added, removed, ts}
+  stdout:
+    enabled: true        # always-on by default; good for systemd journald
+
+# Treat these record-type changes as "critical" (louder alert prefix).
+critical_types: [NS, MX, CAA, DNSKEY, DS]
